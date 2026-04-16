@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PrimeTrade – Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ─── AUTH SCREEN ───────────────────────────────────────── -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-bg">
+            <div class="grid-overlay"></div>
+        </div>
+
+        <div class="auth-container">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <span class="brand-name">PrimeTrade<em>.ai</em></span>
+            </div>
+            <p class="brand-sub">Task Management API — Dev Dashboard</p>
+
+            <div class="tab-switcher">
+                <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Login</button>
+                <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Register</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" id="login-email" placeholder="you@example.com" required />
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn-primary" id="login-btn">
+                    <span>Login</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+                <div class="field">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" placeholder="John Doe" required />
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="you@example.com" required />
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" id="reg-password" placeholder="Min 6 chars, include a number" required />
+                </div>
+                <div class="field">
+                    <label>Role</label>
+                    <select id="reg-role">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" id="register-btn">
+                    <span>Create Account</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </form>
+
+            <div id="auth-message" class="message hidden"></div>
+        </div>
+    </div>
+
+    <!-- ─── DASHBOARD SCREEN ──────────────────────────────────── -->
+    <div id="dashboard-screen" class="screen">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-dot"></span>
+                <span>PT<em>.ai</em></span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="showPanel('tasks')">
+                    <span class="nav-icon">◈</span> Tasks
+                </button>
+                <button class="nav-item" onclick="showPanel('profile')" id="nav-profile">
+                    <span class="nav-icon">◉</span> Profile
+                </button>
+                <button class="nav-item admin-only hidden" onclick="showPanel('admin')">
+                    <span class="nav-icon">⬡</span> Admin
+                </button>
+            </nav>
+            <div class="sidebar-user">
+                <div class="user-avatar" id="user-avatar">JD</div>
+                <div class="user-info">
+                    <span id="sidebar-username">–</span>
+                    <span id="sidebar-role" class="role-badge">–</span>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TASKS PANEL -->
+            <section id="panel-tasks" class="panel active">
+                <div class="panel-header">
+                    <div>
+                        <h1>My Tasks</h1>
+                        <p class="panel-sub" id="task-count-label">0 tasks</p>
+                    </div>
+                    <button class="btn-primary" onclick="openTaskModal()">
+                        <span>+ New Task</span>
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters">
+                    <select id="filter-status" onchange="loadTasks()">
+                        <option value="">All Status</option>
+                        <option value="todo">To Do</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="done">Done</option>
+                    </select>
+                    <select id="filter-priority" onchange="loadTasks()">
+                        <option value="">All Priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+
+                <div id="tasks-grid" class="tasks-grid">
+                    <div class="loading-state">Loading tasks…</div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination"></div>
+            </section>
+
+            <!-- PROFILE PANEL -->
+            <section id="panel-profile" class="panel">
+                <div class="panel-header">
+                    <h1>Profile</h1>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-avatar" id="profile-avatar">JD</div>
+                    <div class="profile-info">
+                        <div class="profile-row"><span class="profile-label">Name</span><span id="profile-name">–</span>
+                        </div>
+                        <div class="profile-row"><span class="profile-label">Email</span><span
+                                id="profile-email">–</span></div>
+                        <div class="profile-row"><span class="profile-label">Role</span><span id="profile-role"
+                                class="role-badge">–</span></div>
+                        <div class="profile-row"><span class="profile-label">Member since</span><span
+                                id="profile-since">–</span></div>
+                    </div>
+                </div>
+                <div class="jwt-box">
+                    <div class="jwt-label">Current JWT Token</div>
+                    <div class="jwt-value" id="jwt-display">–</div>
+                </div>
+            </section>
+
+            <!-- ADMIN PANEL -->
+            <section id="panel-admin" class="panel">
+                <div class="panel-header">
+                    <h1>All Users <span class="admin-badge">Admin</span></h1>
+                    <button class="btn-outline" onclick="loadAdminUsers()">↻ Refresh</button>
+                </div>
+                <div id="admin-users-table" class="users-table">
+                    <div class="loading-state">Click refresh to load users…</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ─── TASK MODAL ────────────────────────────────────────── -->
+    <div id="task-modal" class="modal-overlay hidden" onclick="closeModalOnOverlay(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">New Task</h2>
+                <button class="modal-close" onclick="closeTaskModal()">✕</button>
+            </div>
+            <form onsubmit="handleTaskSubmit(event)">
+                <div class="field">
+                    <label>Title *</label>
+                    <input type="text" id="task-title" placeholder="What needs to be done?" required />
+                </div>
+                <div class="field">
+                    <label>Description</label>
+                    <textarea id="task-description" placeholder="Optional details…" rows="3"></textarea>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label>Status</label>
+                        <select id="task-status">
+                            <option value="todo">To Do</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="done">Done</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Priority</label>
+                        <select id="task-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Due Date</label>
+                    <input type="date" id="task-due" />
+                </div>
+                <div id="modal-message" class="message hidden"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline" onclick="closeTaskModal()">Cancel</button>
+                    <button type="submit" class="btn-primary" id="modal-submit-btn">
+                        <span>Create Task</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── TOAST ─────────────────────────────────────────────── -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
